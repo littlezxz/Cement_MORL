@@ -83,6 +83,7 @@ def make_env(env_name, rank, utility_function, reward_dim, reward_dim_indices,ar
     def _init():
         dataset = load_data(args.data_name)
         # dataset = load_data_npz(args.data_name)
+        # dataset = load_data_npz(args.data_name)
         energy_model = load_model_(args.energy_model)
         quality_model = load_model_(args.quality_model)
         num_states = len(args.state_name)
