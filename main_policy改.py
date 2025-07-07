@@ -533,6 +533,7 @@ if __name__ == "__main__":
     # logger.info(f'args.num_envs: {args.num_envs}')
     # logger.info(f'base_env.max_steps: {base_env.max_steps}')
     # logger.info(f'total_timesteps: {args.total_timesteps}')
+    # logger.info(f'total_timesteps: {args.total_timesteps}')
     
     
 
