@@ -188,6 +188,7 @@ class MultiEnv_UtilityFunction(VecEnvWrapper):
         # 计算新奖励
         with torch.no_grad():
             new_reward = (-self.utility_function(zt_next) - (-self.utility_function(self.zt))) * 100
+            print(f"new_reward: {new_reward}")
         # 累加总奖励
         self.total_reward += new_reward
         # 更新zt值
@@ -205,6 +206,12 @@ class MultiEnv_UtilityFunction(VecEnvWrapper):
                     ep_len = info[i].get('episode_length')
                     ep_actions = info[i].get('episode_actions', np.array([]))
                     ep_next_obs = info[i].get('episode_next_obs', np.array([]))
+                    
+                    # 当回合结束，根据ep_len占据的环境max_steps的比例，增加一个生存奖励，以鼓励生存
+                    # 由于new_reward是负的，所以生存奖励按照比例增加
+                    new_reward = new_reward * (1 -  ep_len / 200)
+                    print(f"回合结束增加生存奖励new_reward: {new_reward}")
+                    
                     
                     # print(f"ep_rew: {ep_rew}  ep_len: {ep_len}  ep_rew_mean: {ep_rew / ep_len}")
                     
