@@ -425,6 +425,87 @@ class CementKilnEnvV2(gym.Env):
 
         return self.window_buffer, reward, terminated, truncated, {}
 
+    def step0(self, action):
+        """
+        全部决策，状态即动作
+        truncated(截断）: 系统已经接近目标，提前完成或者达到max_step
+        terminated(终止): 系统远离目标，提前终止
+        
+        约束：
+            1.动作范围约束到上一个窗口的最大最小值之间
+            2.动作不宜调整过大，限制到上一个窗口的平均值上下10%以内，目的是延长self.current_step，使系统缓慢稳定地逼近目标
+        """
+        
+        self.current_step += 1
+        truncated = False
+        terminated = False
+
+        # 约束1
+        min_bounds = np.min(self.window_buffer, axis=0)[:self.num_actions]
+        max_bounds = np.max(self.window_buffer, axis=0)[:self.num_actions]
+        action = min_bounds + (action + 1) / 2 * (max_bounds - min_bounds)   # [-1,1] -> [0,1] -> [min, max]
+        action = np.clip(action, min_bounds, max_bounds)
+        
+        # # 约束2
+        # action_mean = np.mean(self.window_buffer, axis=0)[:self.num_actions]
+        # action_up = action_mean * 1.2
+        # action_down = action_mean * 0.8
+        
+        # # 根据约束1和约束2调整动作
+        # action_min = np.maximum(min_bounds, action_down)
+        # action_max = np.minimum(max_bounds, action_up)
+        # action = np.clip(action, action_min, action_max)
+
+        self.state = action
+
+        # 更新滑动窗口,将新的状态加入滑动窗口的最后一行
+        self.window_buffer = np.vstack([self.window_buffer[1:], self.state])  # shape=[60,16]
+
+        # 准备输入tensor
+        input_tensor = torch.tensor(self.window_buffer, dtype=torch.float32).unsqueeze(0)  # shape=[1,60,16]
+
+        # 模型预测
+        with torch.no_grad():
+            # predicted_energy = self.energy_model(input_tensor).cpu().numpy().squeeze(0)  # 标量或一维数组
+            # predicted_quality = self.quality_model(input_tensor).cpu().numpy().squeeze(0)
+            predicted_energy = self.energy_model(input_tensor).cpu().numpy()[0:1,1:2]
+            predicted_quality = self.quality_model(input_tensor).cpu().numpy()[0:1,0:1]
+        
+        # # 使用self.scaler_energy和self.scaler_quality反归一化
+        predicted_energy = self.scaler_energy.inverse_transform(predicted_energy)
+        predicted_quality = self.scaler_quality.inverse_transform(predicted_quality)
+
+            
+        if 0 < (predicted_energy - self.coal_standard) < 5 and np.abs(predicted_quality - self.fCaO_standard) < 0.05:
+            truncated = True
+        elif self.current_step >= self.max_steps:
+            truncated = True
+    
+
+        # 取绝对值
+        predicted_energy = np.abs(predicted_energy - self.coal_standard)
+        predicted_quality = np.abs(predicted_quality - self.fCaO_standard)
+        # print("predicted_energy: ", predicted_energy)
+        # print("predicted_quality: ", predicted_quality)
+        
+        # 使用self.scalered_quality_fCaO_standard归一化
+        predicted_energy = self.scaler_energy_coal_standard.transform(predicted_energy.reshape(-1, 1))
+        predicted_quality = self.scaler_quality_fCaO_standard.transform(predicted_quality.reshape(-1, 1))
+
+        # reward_energy = -predicted_energy
+        # reward_quality = -predicted_quality
+        reward_energy = predicted_energy
+        reward_quality = predicted_quality
+        # reward_quality = -(predicted_quality - self.fCaO_standard)
+
+
+        reward = np.array([reward_energy, reward_quality], dtype=np.float32).reshape(-1)
+
+        # 记录奖励
+        self.reward_quality_queue.append(reward_quality)
+        self.reward_energy_queue.append(reward_energy)
+
+        return self.window_buffer, reward, terminated, truncated, {}
 
     def stepbeifen(self, action):
         action = np.clip(action, 0.0, 1.0)
