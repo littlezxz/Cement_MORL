@@ -212,7 +212,6 @@ class MultiEnv_UtilityFunction(VecEnvWrapper):
                     new_reward = new_reward * (1 -  ep_len / 200)
                     print(f"回合结束增加生存奖励new_reward: {new_reward}")
                     
-                    
                     # print(f"ep_rew: {ep_rew}  ep_len: {ep_len}  ep_rew_mean: {ep_rew / ep_len}")
                     
                     # 3. 在这里组装最终的、完整的日志包
