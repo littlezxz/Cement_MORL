@@ -8,6 +8,7 @@ import glob
 import pickle
 
 np.random.seed(5)
+# np.random.seed(5)
 
 class Utility_Function(nn.Module):
     def __init__(self, reward_shape=2, norm=True, lamda=0.1, function_choice=1):
