@@ -9,6 +9,7 @@ from typing import Optional
 import pandas as pd
 from sklearn.preprocessing import MinMaxScaler
 import torch
+import platform
 
 # 导入强化学习库
 from stable_baselines3 import PPO
@@ -719,6 +720,10 @@ class CementKilnEnvV2(gym.Env):
  
     
 def load_data(file_name: str, data_path: str = '/mnt/data/zxz/datasets'):
+    # 判断data_path是否存在
+    system = platform.system()
+    if system == "Windows":
+        data_path = f'datasets'  # 实验结果保存路径
     # 1. 解析 file_name
     data_name = file_name.split('_')[0]
     data_path = os.path.join(data_path, f'{data_name}')

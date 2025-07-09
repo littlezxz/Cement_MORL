@@ -33,7 +33,12 @@ reward_shape, num_utility_function = args.reward_shape, args.num_utility_functio
 model_dir = f'utility-model/'
 plot_dir = f'utility-plot/'
 
-data = pd.read_csv('/mnt/data/zxz/datasets/回转窑decisiondata/data.csv')
+try:
+    data = pd.read_csv('/mnt/data/zxz/datasets/回转窑decisiondata/data.csv')
+except:
+    data = pd.read_csv('datasets/回转窑decisiondata/data.csv')
+
+# data = pd.read_csv('/mnt/data/zxz/datasets/回转窑decisiondata/data.csv')
 print(f"数据形状：{data.shape}")
 
 try:

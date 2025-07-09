@@ -2,7 +2,7 @@
 import sys
 import os
 sys.path.append(os.path.join(os.path.dirname(__file__), 'env'))
-
+import platform
 # import CementKilnEnv  # 确保注册逻辑被执行
 
 from functools import partial
@@ -511,6 +511,8 @@ if __name__ == "__main__":
     parser.add_argument('--gpu',help="选择特定的GPU进行训练",type=str,default='all',)
     args = parser.parse_args()
     
+    # 判断当前设备是什么操作系统
+    system = platform.system()
 
     # 加载csv文件
     dataset = load_data(args.data_name)
@@ -559,7 +561,10 @@ if __name__ == "__main__":
     num_cpu = args.num_envs  # 使用的进程数
     # epochs = args.utility_epochs   # 每个效用函数训练的轮数
     learning_rate = args.lr   # 每个效用函数训练的学习率
-    utility_dir = f'/mnt/data/zxz/0.Logs/decision/{args.exp_name}'  # 实验结果保存路径
+    if system == "Linux":
+        utility_dir = f'/mnt/data/zxz/0.Logs/decision/{args.exp_name}'  # 实验结果保存路径
+    if system == "Windows":
+        utility_dir = f'decision/{args.exp_name}'  # 实验结果保存路径
     os.makedirs(utility_dir, exist_ok=True)
     reward_shape = test_env.reward_dim  # 环境奖励维度
     if args.reward_two_dim:
