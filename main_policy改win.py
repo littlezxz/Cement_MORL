@@ -1,5 +1,5 @@
 # main_policy改.py 的开头
-print("项目启动...")
+# print("项目启动...")
 import sys
 import os
 sys.path.append(os.path.join(os.path.dirname(__file__), 'env'))
@@ -16,7 +16,7 @@ import stable_baselines3
 matplotlib.rcParams.update({'font.size': 22})
 
 from stable_baselines3 import *
-# from stable_baselines3 import TD3, PPO, SAC, A2C, DQN
+from stable_baselines3 import TD3, PPO, SAC, A2C, DQN
 # from stable_baselines3.common.vec_env import SubprocVecEnv
 from utils import DummyVecEnv
 # from stable_baselines3.common.env_util import make_vec_env
@@ -465,7 +465,7 @@ def str2bool(v):
     
     
 if __name__ == "__main__":
-    print("项目启动...")
+    # print("项目启动...")
     parser = argparse.ArgumentParser(description="Training a set of Policies with DPMORL")
     parser.add_argument('--env', help="env name", type=str,
         choices=["MountainCar", "BreakableBottles", "DeepSeaTreasure",
@@ -508,7 +508,7 @@ if __name__ == "__main__":
     parser.add_argument('--num_test_episodes',help="测试的轮数",type=int,default=1000)
     parser.add_argument('--num_policies',help="MORL优化的策略数量",type=int,default=1)
     parser.add_argument('--max_num_policies',help="MORL优化的最大策略数量",type=int,default=27)
-    parser.add_argument('--total_timesteps',help="训练和评估一个策略的总步数",type=float,default=1e6)
+    parser.add_argument('--total_timesteps',help="训练和评估一个策略的总步数",type=float,default=1e4)
     parser.add_argument('--iters',help="策略评估/效用函数训练的迭代次数",type=int,default=50)
     parser.add_argument('--gpu',help="选择特定的GPU进行训练",type=str,default='all',)
     args = parser.parse_args()

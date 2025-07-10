@@ -64,7 +64,9 @@ class Utility_Function_Parameterized(nn.Module):
         if return_numpy:
             util += self.lamda * (x / (max_input - min_input + 1e-5)).mean(1)
         else:
-            util += torch.as_tensor(self.lamda * (x / (max_input - min_input + 1e-5)).mean(1)).cuda()
+            # util += torch.as_tensor(self.lamda * (x / (max_input - min_input + 1e-5)).mean(1)).cuda()
+            util += torch.as_tensor(self.lamda * (x / (max_input - min_input + 1e-5)).mean(1))
+
         # rescale to the original return scale
         if scale_back:
             util *= (max_input - min_input).mean()
@@ -73,7 +75,9 @@ class Utility_Function_Parameterized(nn.Module):
         return util
 
     def compute_utility(self, input_x): 
-        input_x = torch.as_tensor(input_x, dtype=torch.float32).cuda()
+        # input_x = torch.as_tensor(input_x, dtype=torch.float32).cuda()
+        input_x = torch.as_tensor(input_x, dtype=torch.float32)
+
         input_x = self.bn1(input_x)
         x = self.mlp1(input_x)
         x = torch.cat([x.clamp(min=-0.5), x.clamp(min=-0.5, max=0.5), x.clamp(max=0.5)], -1)
