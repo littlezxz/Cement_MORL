@@ -818,7 +818,11 @@ def load_model_(file_name,base_checkpoint_path: str = 'checkpoint',
     data_name = parts[0]
     model_name = parts[-1]
     file_path = os.path.join(base_checkpoint_path, f'{data_name}_{file_name}/checkpoint.pth')
-    checkpoint = torch.load(file_path,weights_only=True)
+    if torch.cuda.is_available():
+        checkpoint = torch.load(file_path,weights_only=True)
+    else:
+        checkpoint = torch.load(file_path, weights_only=True, map_location=torch.device('cpu'))
+
     # checkpoint = torch.load(file_path,map_location='cpu')
     hyperparameters = checkpoint['hyperparameters']
     
