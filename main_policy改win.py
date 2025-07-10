@@ -16,7 +16,7 @@ import stable_baselines3
 matplotlib.rcParams.update({'font.size': 22})
 
 from stable_baselines3 import *
-from stable_baselines3 import TD3, PPO, SAC, A2C, DQN
+# from stable_baselines3 import TD3, PPO, SAC, A2C, DQN
 # from stable_baselines3.common.vec_env import SubprocVecEnv
 from utils import DummyVecEnv
 # from stable_baselines3.common.env_util import make_vec_env
@@ -268,18 +268,18 @@ class ReturnLogger(BaseCallback):
         if isinstance(self.locals.get("infos"), tuple) or isinstance(self.locals.get("infos"), list):
             for info in self.locals.get("infos"):
                 if "episode" in info:
-                    self.episode_vec_returns.append(info["episode"]["r"])
+                    self.episode_vec_returns.append(info["episode"]["m_r"])
                     self.episode_vec_ep_lens.append(info["episode"]["l"])
                     self.episode_vec_actions.append(info["episode"]["a"])
                     self.episode_vec_next_obss.append(info["episode"]["n_s"][:,-1,:])
 
                     if len(self.episode_vec_returns) % 1000 == 0:
                         # 每隔100轮打印一次当前轮的累积奖励
-                        logger.info(f'当前轮奖励数量：{info["episode"]["l"]} 累积奖励：{info["episode"]["r"]} 平均奖励：{info["episode"]["r"]/info["episode"]["l"]}')
+                        logger.info(f'当前轮奖励数量：{info["episode"]["l"]} 累积奖励：{info["episode"]["m_r"]} 平均奖励：{info["episode"]["m_r"]/info["episode"]["l"]}')
                         # logger.info(f'return: {info["episode"]["r"]/info["episode"]["l"]}')
         else:
             if self.locals.get("done") and "episode" in self.locals.get("infos"):
-                self.episode_vec_returns.append(self.locals.get("infos")["episode"]["r"])
+                self.episode_vec_returns.append(self.locals.get("infos")["episode"]["m_r"])
                 self.episode_vec_ep_lens.append(self.locals.get("infos")["episode"]["l"])
                 self.episode_vec_actions.append(self.locals.get("infos")["episode"]["a"])
                 self.episode_vec_next_obss.append(self.locals.get("infos")["episode"]["n_s"][:,-1,:])
@@ -424,7 +424,7 @@ def train_single_policy(args,policy_idx,utility_dir,num_utility_programmed,pretr
     # policy = get_alg(args.alg_name)("MlpPolicy", env, verbose=0, device='cpu', n_epochs=10,clip_range=0.05, n_steps=600, batch_size=64,vf_coef=5, ent_coef=0.0005, learning_rate = 5e-5, policy_kwargs=dict(net_arch=[dict(pi=[128, 128], vf=[256, 256])]), tensorboard_log=utility_dir)   # PPO   
     # policy = get_alg(args.alg_name)("MlpPolicy", env, verbose=0, device='cpu', n_epochs=10,clip_range=0.01, n_steps=600, batch_size=64,vf_coef=5, ent_coef=0.01, learning_rate = 5e-5, policy_kwargs=dict(net_arch=[dict(pi=[128, 128], vf=[256, 256])]), tensorboard_log=utility_dir)   # PPO   
     # policy = get_alg(args.alg_name)("MlpPolicy", env, verbose=0, device='cpu', n_epochs=10,clip_range=0.01, n_steps=768, batch_size=256,vf_coef=5, ent_coef=0.1, learning_rate = 1e-5, policy_kwargs=dict(net_arch=[dict(pi=[128, 128], vf=[256, 256])]), tensorboard_log=utility_dir)   # PPO  
-    policy = get_alg(args.alg_name)("MlpPolicy", env, verbose=2, device='cpu', n_epochs=args.n_epochs,clip_range=0.2, n_steps=2048, batch_size=256, learning_rate = 3e-4, policy_kwargs=dict(net_arch=[dict(pi=[512, 256], vf=[512, 256])]), tensorboard_log=utility_dir)   # PPO  
+    policy = get_alg(args.alg_name)("MlpPolicy", env, verbose=2, device='cpu', n_epochs=args.n_epochs,clip_range=0.2, n_steps=2048, batch_size=256, learning_rate = 3e-4, reset_num_timesteps=False, policy_kwargs=dict(net_arch=[dict(pi=[512, 256], vf=[512, 256])]), tensorboard_log=utility_dir)   # PPO  
     
     # policy = get_alg(args.alg_name)("MlpPolicy", env, verbose=0, device='cpu', tensorboard_log=utility_dir)   # PPO
 

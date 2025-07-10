@@ -115,6 +115,8 @@ def plot_scatter(env_name, prefix, save_dir, batch_size=1, plot_frequency=1):
         if plot_history_data:
             # 遍历所有MORL开头的npz文件
             for file_path in glob.glob(f'{save_sub_dir}/MORL*.npz'):
+                # 判断file_path中是否包含\或者\\，如果有，全部替换成/
+                file_path = file_path.replace("\\", "/")
                 # 解析文件名，获取算法名称和效用函数名称
                 name = '/'.join(file_path.split('/')[-1].split('.')[:-1])
                 _, _, algo_name, utility_name, *_ = name.split('_')

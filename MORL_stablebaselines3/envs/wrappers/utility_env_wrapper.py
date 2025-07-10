@@ -87,6 +87,7 @@ class ObsInfoWrapper(gym.Wrapper):
         
         # 修改版
         if done:
+            info['muti_reward'] = self.zt
             info['episode_actions'] = np.array(self.episode_actions)
             info['episode_next_obs'] = np.array(self.episode_next_obs)
             info['episode_length'] = self.cur_timesteps
@@ -203,6 +204,7 @@ class MultiEnv_UtilityFunction(VecEnvWrapper):
                     
                     
                     # 2. 从内层传递的info中获取其他信息
+                    ep_muti_reward = info[i].get('muti_reward')
                     ep_len = info[i].get('episode_length')
                     ep_actions = info[i].get('episode_actions', np.array([]))
                     ep_next_obs = info[i].get('episode_next_obs', np.array([]))
@@ -214,12 +216,13 @@ class MultiEnv_UtilityFunction(VecEnvWrapper):
                     
                     # print(f"ep_rew: {ep_rew}  ep_len: {ep_len}  ep_rew_mean: {ep_rew / ep_len}")
                     
-                    # 3. 在这里组装最终的、完整的日志包
+                    # 3. 在这里组装最终的、完整的日志包   
                     ep_info = {
                         "r": ep_rew, 
                         "l": ep_len, 
                         "a": ep_actions, 
-                        "n_s": ep_next_obs
+                        "n_s": ep_next_obs,
+                        "m_r": ep_muti_reward                                         
                     }
                     info[i]["episode"] = ep_info
             # ====================================================
