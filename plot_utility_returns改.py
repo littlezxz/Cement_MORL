@@ -205,6 +205,7 @@ def plot_scatter(env_name, prefix, save_dir, batch_size=1, plot_frequency=1):
         for file_path in glob.glob(f'{save_sub_dir}/test_returns*.npz'):
             plt.clf()
             # 解析文件名，获取策略编号
+            file_path = file_path.replace("\\", "/")
             name = file_path.split('/')[-1].split('.')[0].split('_')[-1]
             number = name.split('-')[-1]
             
@@ -235,6 +236,7 @@ def plot_scatter(env_name, prefix, save_dir, batch_size=1, plot_frequency=1):
             
             # 保存图形
             plt.savefig(f'{save_sub_dir}/2_test_returns_{name}.png', dpi=500, bbox_inches='tight')
+            print(f'{save_sub_dir}/2_test_returns_{name}.png')
     
     # 如果设置了绘制最终策略
     if plot_final:
@@ -285,10 +287,11 @@ def plot_scatter(env_name, prefix, save_dir, batch_size=1, plot_frequency=1):
         
         # 收集每个策略的最后500个回合的回报数据
         for file_path in file_paths:
+            file_path = file_path.replace("\\", "/")
             episode_vec_returns = np.load(file_path)['episode_vec_returns']
             max_returns.append(episode_vec_returns[-1000:, :2].max(0))
             min_returns.append(episode_vec_returns[-1000:, :2].min(0))
-            sample_returns_old.append(episode_vec_returns[-1000:, :2])
+            # sample_returns_old.append(episode_vec_returns[-1000:, :2])
             # 将episode_vec_returns[-1000:, :2]和file_path保存到sample_returns中
             sample_returns.append((episode_vec_returns[-1000:, :2], file_path.split('/')[-1].split('.')[0]))
         
@@ -412,18 +415,22 @@ def is_dominated(current_mean, current_max, current_min, other_mean, other_max, 
 if __name__ == '__main__':
     # assert len(sys.argv) >= 2, 'Please run "python plot_utility_returns.py [exp_name]". '
     # global_save_dir = sys.argv[1] 
-    global_save_dir = 'dpmorl/20250625_160546.DPMORL.CementKilnEnv.LossNormLamda_0.01'
+    global_save_dir = 'dpmorl/20250710_161114.DPMORL.CementKilnEnv.LossNormLamda_0.01'
     # global_save_dir = 'dpmorl/20250513_100234.DPMORL.MountainCar.LossNormLamda_0.01'
-    global_save_dir = '/mnt/data/zxz/0.Logs/decision/' + global_save_dir
+    # global_save_dir = '/mnt/data/zxz/0.Logs/decision/' + global_save_dir
+    global_save_dir = 'decision/' + global_save_dir
     # global_save_dir = global_save_dir
-    plot_history_data = True      # 训练表现
+    plot_history_data = False      # 训练表现
     plot_learning_curve = True
     plot_final = True            # 测试表现
     batch = [1, 10]
     # batch = [1]
     prefix = "DPMORL"
     all_subdir = glob.glob(f'{global_save_dir}/*.npz')
-    env_names = [s.split('/')[7].split('.')[2] for s in all_subdir]
+    try:
+        env_names = [s.split('/')[7].split('.')[2] for s in all_subdir]
+    except:
+        env_names = [s.split('/')[2].split('.')[2] for s in all_subdir]
     # 对env_names进行去重
     env_names = list(set(env_names))
     logger.info(f'env_names: {env_names}')

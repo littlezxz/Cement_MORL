@@ -351,7 +351,7 @@ def evaluate_policy(model, env, num_test_episodes):
         obs, reward, done, infos = env.step(action)
         for info in infos:
             if "episode" in info:
-                episode_returns.append(info["episode"]["r"])
+                episode_returns.append(info["episode"]["m_r"])
                 episode_ep_lens.append(info["episode"]["l"])
                 episode_actions.append(info["episode"]["a"])
                 episode_next_obss.append(info["episode"]["n_s"][:,-1,:])
