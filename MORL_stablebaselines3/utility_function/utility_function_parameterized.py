@@ -75,8 +75,8 @@ class Utility_Function_Parameterized(nn.Module):
         return util
 
     def compute_utility(self, input_x): 
-        # input_x = torch.as_tensor(input_x, dtype=torch.float32).cuda()
-        input_x = torch.as_tensor(input_x, dtype=torch.float32)
+        input_x = torch.as_tensor(input_x, dtype=torch.float32).cuda()
+        # input_x = torch.as_tensor(input_x, dtype=torch.float32)
 
         input_x = self.bn1(input_x)
         x = self.mlp1(input_x)
