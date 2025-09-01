@@ -326,14 +326,15 @@ def plot_scatter(env_name, prefix, save_dir, batch_size=1, plot_frequency=1):
         #     if not is_dominated_flag:
         #         selected_policies_first_iter.append(i)
         
+        flag_list = []
         for i in range(len(max_returns)):
             is_dominated_flag = False
             for j in range(len(max_returns)):
                 if i != j:
                     # if is_dominated_m(max_returns[i], min_returns[i], max_returns[j], min_returns[j]):
-                    if is_dominated_mean(average_returns[i][0], average_returns[j][0]):
-                    # if is_dominated(average_returns[i], max_returns[i], min_returns[i],
-                    #          average_returns[j], max_returns[j], min_returns[j]):
+                    # if is_dominated_mean(average_returns[i][0], average_returns[j][0]):
+                    if is_dominated(average_returns[i][0], max_returns[i], min_returns[i],
+                             average_returns[j][0], max_returns[j], min_returns[j]):
                         is_dominated_flag = True
                         break
             if not is_dominated_flag:
@@ -392,7 +393,7 @@ def is_dominated_mean(current, other):
     判断当前策略current是否被策略other支配
     current 和 other 都是形状为 (2,) 的数组，表示每个策略的两个目标的平均回报。
     """
-    return (other > current).all() and (other > current).any()
+    return (other >= current).all() and (other > current).any()
 
 # 判断是否为非支配策略
 def is_dominated_m(current_max, current_min, other_max, other_min):
@@ -409,7 +410,11 @@ def is_dominated(current_mean, current_max, current_min, other_mean, other_max, 
     current_mean, current_max, current_min 是当前策略的均值、最大值和最小值
     other_mean, other_max, other_min 是其他策略的均值、最大值和最小值
     """
-    return (other_mean >= current_mean).all() and (other_max >= current_max).all() and (other_min <= current_min).all()
+    a = (other_mean <= current_mean).all()
+    b = (other_max <= current_max).all()
+    c = (other_min >= current_min).all()
+    d = ((current_mean > other_mean) | (current_max > other_max) | (current_min < other_min)).any()
+    return a and b and c and d
 
 
 if __name__ == '__main__':
